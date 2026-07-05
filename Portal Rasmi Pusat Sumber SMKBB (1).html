@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Rasmi Pusat Sumber SMKBB</title>
+  
+  <!-- Tailwind CSS CDN untuk reka bentuk premium dan responsif -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Inter untuk tipografi profesional -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- React & Babel CDN secara selamat -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .bg-grid-pattern {
+      background-size: 30px 30px;
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Default configuration for initial load
+    const DEFAULT_HEADER = {
+      title: "Pusat Sumber SMK Bukit Bandaraya",
+      subtitle: "Pusat Sumber Nadi Ilmu, Pemangkin Kecemerlangan",
+      logoPss: "6212802045325020270.jpg" // Sourced verbatim
+    };
+
+    const DEFAULT_FOOTER = {
+      line1: "Pusat Sumber SMKBB,",
+      line2: "Hak Cipta Terpelihara © 2026. Lembaga Pusat Sumber SMK Bukit Bandaraya"
+    };
+
+    const DEFAULT_SECURITY = {
+      pwdLevel1: "202501",      // Pengawas PSS & Guru PSS (Terhad)
+      pwdLevel2: "202601",      // Pengawas PSS (Unit Perkhidmatan Rujukan) (Penuh)
+      pwdLevel3: "0213202601"   // GPM / Unit Sistem (Penuh)
+    };
+
+    // Pangkalan data pautan lalai berdasarkan susunan terperinci
+    const DEFAULT_LINKS = {
+      kpssk: [
+        { label: "Account OPAC", url: "https://kpssk.org/eg/opac/home", icon: "database" },
+        { label: "E-Books", url: "https://ebook.kpssk.org/login?next=%2F", icon: "book" },
+        { label: "E-Repository", url: "https://repository.kpssk.org/home", icon: "archive" },
+        { label: "A-Z DataBases", url: "https://kpssk.org/libguides/subjects/databases.php", icon: "folder" },
+        { label: "Panduan Lengkap Penggunaan KPSSK / OPAC", url: "https://drive.google.com/file/d/1auV_pMeVD3RGwSZa1ytLEN1st71TnSrK/view?usp=drivesdk", icon: "help" }
+      ],
+      nilam: [
+        { label: "AINS", url: "https://ains.moe.gov.my/login?returnUrl=/", icon: "graduation" },
+        { label: "TINGKATAN 1", url: "https://docs.google.com/forms/d/e/1FAIpQLScBRgm6ugK_At40vU_jfJOvOvFL1e5QiwLGRm2WMyzjiCvjqA/viewform", icon: "form" },
+        { label: "TINGKATAN 2", url: "https://docs.google.com/forms/d/e/1FAIpQLScxAfXF0qQ1o5B8lbDxlLdUR9mixzN6K2ac7fJ7shm2YrLXmw/viewform", icon: "form" },
+        { label: "TINGKATAN 3", url: "https://docs.google.com/forms/d/e/1FAIpQLSfU1ofPzdK_v0hmOdjlywY2Z34TzAni1VAD8ej8xhPP9MBk9A/viewform", icon: "form" },
+        { label: "TINGKATAN 4", url: "https://docs.google.com/forms/d/e/1FAIpQLSfdhvRPL30gLdZe1L7GUaiNwlCuOXqOD_uF3IxltjxfDEXszQ/viewform", icon: "form" },
+        { label: "TINGKATAN 5", url: "https://docs.google.com/forms/d/e/1FAIpQLSfQ5QGaIBr7A0n7_z3hDkhxURl9fnaQHHFAMTxIVUwjAvXSqQ/viewform", icon: "form" },
+        { label: "Pengurus NILAM", url: "https://drive.google.com/file/d/1D_nxPL3lnmyCSNQb2kplgPdgk251vmwA/view?usp=drivesdk", icon: "award" }
+      ],
+      media_sosial: [
+        { label: "Facebook Pusat Sumber", url: "https://www.facebook.com/share/191NsYAvcv/", icon: "facebook" },
+        { label: "Instagram Pusat Sumber", url: "https://www.instagram.com/smkbblibrary?igsh=dmY0cDdnM24yb2s3", icon: "instagram" },
+        { label: "YouTube TVPSS", url: "https://youtube.com/@tvpsssmkbb?si=xujMWJ_063uoiqWi", icon: "youtube" },
+        { label: "TikTok TVPSS", url: "https://www.tiktok.com/@tvpss.smkbb?_r=1&_t=ZS-97kuTHg8nJs", icon: "tiktok" },
+        { label: "Facebook TVPSS", url: "https://www.facebook.com/share/1E97bPbey6/", icon: "facebook" }
+      ],
+      carta_org: [
+        { label: "Guru Pusat Sumber", url: "https://drive.google.com/file/d/1oaKj88Q7--Io4b7yp31owI55Qd_pyHWf/view?usp=drivesdk", icon: "users" },
+        { label: "Badan Pengawas Pusat Sumber", url: "https://drive.google.com/file/d/1XHJ9SGKCuki8dIlukn8CJdjVWwXn6nUc/view?usp=drivesdk", icon: "shield" },
+        { label: "Pengawas Percubaan Pusat Sumber", url: "https://drive.google.com/file/d/1nAVoLILNolGqPvUSe2uRA83JYPUF8Hbf/view?usp=drivesdk", icon: "user-plus" }
+      ]
+    };
+
+    const DEFAULT_PORTAL_SYSTEMS = {
+      sistem1: {
+        title: "1. Buku Katalog (OPAC)",
+        desc: "Katalog buku, tapak koleksi, intranet, pengkelasan dewey dan panduan.",
+        items: [
+          { label: "Staff Login", url: "https://wea0213.kpssk.org/eg/staff/login?route_to=%2Feg%2Fstaff%2F", icon: "lock" },
+          { label: "Tapak Buku SMK Bukit Bandaraya 1", url: "https://docs.google.com/spreadsheets/d/1ZwvA911l5ccnjVbJhcR63qhV4lSvH8dD/edit?usp=drivesdk&ouid=109954124438825686791&rtpof=true&sd=ttru", icon: "database" },
+          { label: "Tapak Buku SMK Bukit Bandaraya 2", url: "https://docs.google.com/spreadsheets/d/1UbYU0pc-m_1m6p-YuOpKleKPD0FM8mYR2OE8vODpehQ/edit?usp=drivesdk", icon: "database" },
+          { label: "Pengkelasan Kod Dewey", url: "https://sumberpendidikan.com/wp-content/uploads/2017/11/sistem-pengkelasan-dewey.pdf", icon: "book" },
+          { label: "Panduan Lengkap Penggunaan Katalog / KPSSK Pusat Sumber SMKBB", url: "https://drive.google.com/file/d/1gk7hD3KDN30b9H7dNPwckoNeF7HOcN/view?usp=drivesdk", icon: "help" },
+          { label: "KPSSK Intranet", url: "https://login.microsoftonline.com/73b7e62a-6780-4ad9-b5d9-add446946e4a/oauth2/authorize?client%5Fid=00000003%2D0000%2D0ff1%2Dce00%2D000000000000&response%5Fmode=form%5Fpost&ear%5Fjwe%5Fcrypto=eyJhbGciOiJFQ0RILUVTIiwiZW5jIjoiQTI1NkdDTSIsImFwdiI6IkFBQUFDVVZoY2tOc2FXVnVkR2dBQUFCRlEwc3pNQUFBQUVVSCtxZ29QQmRNenltaU5XL0ZhVUYrenhMUWJDVjJpd0pyaXZkMjM0L3o5SWhLZ01EWXQ0VlFmQTZ6UlY3ZE1rQmJyUGdwUzFsR0lON0FZRFE5YzV6NWorZlVFMHNrZDk3RU5xMWNlNy9jOUlkZFFzNmJrUTNJZ1hsRU94MEtVd0FBQUJqWjkwOVN6Wm4zRXJoMm9LOUpTU0NDRnlqYWgyOEl4OWM9In0%3D&ear%5Fjwk=eyJhbGciOiJFQ0RILUVTIiwiY3J2IjoiUC0zODQiLCJ4IjoiQUFBQU1FVUgrcWdvUEJkTXp5bWlOVy9GYVVGK3p4TFFiQ1YyaXdKcml2ZDIzNC96OUloS2dNRFl0NFZRZkE2elJWN2RNZz09IiwieSI6IkFBQUFNSUJiclBncFMxbEdJTjdBWURROWM1ejVqK2ZVRTBza2Q5N0VOcTFjZTcvYzlJZGRRczZia1EzSWdYbEVPeDBLVXc9PSIsImt0eSI6IkVDIn0%3D&spa%5Fclient%5Fid=08e18876%2D6177%2D487e%2Db8b5%2Dcf950c1e598c&client%5Finfo=1&response%5Ftype=code%20id%5Ftoken%20spa%5Frt&resource=00000003%2D0000%2D0ff1%2Dce00%2D000000000000&scope=openid&nonce=912293327C42ECE0E6FB383A88110CE44B7523EF2AF6FE8F%2D31E9740A67C4C2DA816247BB18D29020FCAB25D95BD6BB1EE91FC4711599C195&redirect%5Furi=https%3A%2F%2Fkonsortiumpssk%2Esharepoint%2Ecom%2F%5Fforms%2Fdefault%2Easpx&state=OD0wJjMyPUFBTUJYZ0FBQUJRNzI4MlFkU1lLamZBU0pYSiUyRmI4aVo4VzV2aHZVUXUlMkZJelB1RkdySm11NTFVNGlNNnMzSWdDZnlpajdQaHZORjI2bTF3NEUyckgxTjdGUzBPU1FTSmtFV21IRzclMkJBUnVhM0Jyblc4YnVBVEEyJTJGME5hVDd1ckoxaU5LWTlVMXRRRkVYJTJCRXVDUWJvdG10cjUwckxOVVluNTB3dVdXdTJaQVFBblNZS3k1T1NHclpDN0NEU0o5NDQ1T0RBOUhGd2Q1U05Yand1SUpocWt3eHZxUW9DNzRCUXViOWd0NEFuU2ZIeW9KQ3JhTUhEc3lSNCUyQllzeFVoSzhxNWRsMnVmJTJCZlVBQWUxdlpDTVVWRlA5WjRGcWt1YyUyRjNRenZNTjNMRXFlMG14U2VtNlFNSUIyallkdTZ2dXlncmNSUlBBd1BzaXlwVkdwOXh2Mlc1MnRVSTNVWnZPbWNWM2FNTHExTk1mNkxkMUpXUDJXU05pVXRhaFJvYjJZbWludyUzRCUzRA&claims=%7B%22id%5Ftoken%22%3A%7B%22xms%5Fcc%22%3A%7B%22values%22%3A%5B%22CP1%22%5D%7D%7D%7D&wsucxt=1&cobrandid=11bd8083%2D87e0%2D41b5%2Dbb78%2D0bc43c8a8e8a&client%2Drequest%2Did=9b1e24a2%2D105e%2D5000%2D26a2%2D245af2f463b4", icon: "cloud" },
+          { label: "Sistem Pengurusan Aset", url: "https://login.microsoftonline.com/73b7e62a-6780-4ad9-b5d9-add446946e4a/saml2?SAMLRequest=fZJdT8IwFIbv%2BRVm9%2Fsq3coaIEExSoJAYHrhjenWAg1bO3s64893rBo%2FYuhFk3N6njfvedMxsLpq6Ky1R7UVr60AO7jqzntdKaD948RrjaKagQSqWC2A2pLuZg9LioKINkZbXerK%2B4NdphiAMFZq5bDFfOKtV7fL9d1i9UJIFGOcDHlUjnjCCcn2cVbgYUGGoxFKEYozniBEHPokDHQ6E6%2BT9QZODaAVCwWWKdv1I5T6EfEjnMcJTRCNs2eHzrtlpWK2x4%2FWNkDDsNIHqYJalkaD3lutKqlEUOo6JJ0DkSLmp2QU%2BZjxzC%2BS7mKcY5xmOBWYhefVkZPffCZzLRWX6nA5kMINAb3P842%2FWe9yJzL7CupGK2hrYXbCvMlSPG6X356hYcGpATgF2hx6CyErwZv2CuNzTftMzPRfYhz%2BHBm48vefmH4A&RelayState=http%3A%2F%2Fspa.kpssk.org%2Flogin%2Fsaml", icon: "box" }
+        ]
+      },
+      sistem2: {
+        title: "2. Sistem (Datang)",
+        desc: "Pendaftaran kehadiran digital, dashboard visual, dan panduan sistem.",
+        items: [
+          { label: "Kehadiran", url: "https://datang.my/register", icon: "check-circle" },
+          { label: "Dashboard Kehadiran", url: "https://datastudio.google.com/u/0/reporting/be9ca3bc-d30e-45c6-b139-c6a0b5b37d71/page/ZKu5B", icon: "dashboard" },
+          { label: "Panduan Lengkap Penggunaan Sistem Datang Pusat Sumber SMKBB", url: "https://drive.google.com/file/d/1ubjRCi4dJe4Geu5Zhuq6tYqxCtZUhKO8/view?usp=drivesdk", icon: "help" }
+        ]
+      },
+      sistem3: {
+        title: "3. Senarai Tugas Terperinci",
+        desc: "Dokumen panduan tugas rasmi Lembaga Badan Pengawas PSS.",
+        items: [
+          { label: "Senarai Tugas Terperinci Lembaga Badan Pengawas Pusat Sumber", url: "https://drive.google.com/file/d/1hZTLl4Jmbb49M1gBsVVrBgtJ406zENxx/view?usp=drivesdk", icon: "list" }
+        ]
+      },
+      sistem4: {
+        title: "4. Jadual Bertugas",
+        desc: "Jadual waktu pengoperasian, agihan khabar, rehat, dan program pagi.",
+        items: [
+          { label: "Buka Perpustakaan", url: "https://drive.google.com/file/d/1U2caMnDzhEgyIBCR_747OxqL1sSYP2xm/view?usp=drivesdk", icon: "clock" },
+          { label: "Agihan Surat Khabar", url: "https://drive.google.com/file/d/1jPe0JxZon9jSjv4r30apF0ho3GzMf6t3/view?usp=drivesdk", icon: "newspaper" },
+          { label: "NILAM Pagi", url: "https://drive.google.com/file/d/1TFSZ9FtmKZykHc9mP-RO0CjlUUI6g4gw/view?usp=drivesdk", icon: "sun" },
+          { label: "Waktu Rehat Menengah Rendah", url: "https://drive.google.com/file/d/1_foisecULulIl6Jsob_KgaHZvYE-fZnp/view?usp=drivesdk", icon: "coffee" },
+          { label: "Waktu Rehat Menengah Atas", url: "https://drive.google.com/file/d/1Vje7f8T-pFdzrVOtGlbL540vhxnosOLu/view?usp=drivesdk", icon: "coffee" }
+        ]
+      },
+      sistem5: {
+        title: "5. Kehadiran & Merit",
+        desc: "Sistem semakan kehadiran bertugas rasmi dan merit/demerit pengawas.",
+        items: [
+          { label: "Badan Pengawas Pusat Sumber", url: "https://drive.google.com/file/d/1jnzio2asrUMO0mvH1orKfXvuJSKz44rR/view?usp=drivesdk", icon: "star" },
+          { label: "Pengawas Percubaan Pusat Sumber", url: "https://drive.google.com/file/d/1mRwqvfjrVokxy-Dk3dvhaljNTFHkdOhu/view?usp=drivesdk", icon: "star" }
+        ]
+      },
+      sistem6: {
+        title: "6. E-Booking Bilik Khas / Bilik Tempahan",
+        desc: "Tempahan bilik media, tayangan, perbincangan atau mesyuarat.",
+        items: [
+          { label: "E-Booking Bilik Khas / Bilik Tempahan", url: "https://www.appsheet.com/newshortcut/f9c45ecb-6158-4427-bf43-d687bfa13487", icon: "calendar" }
+        ]
+      },
+      sistem7: {
+        title: "7. Borang Aduan / Maklum Balas (PSS)",
+        desc: "Aduan kerosakan peralatan, fasiliti, atau ulasan perkhidmatan.",
+        items: [
+          { label: "Borang Aduan / Maklum Balas (PSS)", url: "https://docs.google.com/forms/d/e/1FAIpQLSdTGmWpvwFJ4EPMoYphtFyNPXu53F9R7UEm1n2SoXCHOraxPA/viewform", icon: "alert" }
+        ]
+      },
+      sistem8: {
+        title: "8. Dashboard Kawalan / Tempat Kawalan Website",
+        desc: "Konsol pentadbir tunggal untuk mengurus portal secara menyeluruh.",
+        items: [
+          { label: "Master Control Dashboard", url: "#admin-panel", icon: "dashboard", isInternal: true }
+        ]
+      }
+    };
+
+    const DEFAULT_NEWS = [
+      { id: 1, title: "Program Minggu PSS 2026", date: "20 Mei 2026", snippet: "Karnival membaca dan pameran interaktif TVPSS akan berlangsung di Foyer Utama." },
+      { id: 2, title: "Taklimat NILAM Tingkatan 1", date: "18 Mei 2026", snippet: "Sesi taklimat pengisian borang NILAM baharu menggunakan platform digital." },
+      { id: 3, title: "Pertandingan Deklamasi Sajak", date: "15 Mei 2026", snippet: "Pertandingan kreativiti sastera siber anjuran Unit TVPSS." }
+    ];
+
+    const DEFAULT_GALLERY = [
+      { id: 1, title: "Studio Utama TVPSS SMKBB", url: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=500&q=80" },
+      { id: 2, title: "Gotong-Royong Sudut Membaca PSS", url: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=500&q=80" }
+    ];
+
+    const DEFAULT_PROGRAMS = [
+      { id: 1, title: "Kempen Deklamasi Sajak Siber", date: "Julai 2026", desc: "Pertandingan bakat seni sastera interaktif." },
+      { id: 2, title: "Taklimat Penggunaan KPSSK OPAC", date: "Ogos 2026", desc: "Bengkel carian digital katalog buku sekolah." }
+    ];
+
+    function App() {
+      const [headerConfig, setHeaderConfig] = useState(() => {
+        const saved = localStorage.getItem('smkbb_ps_header_new');
+        return saved ? JSON.parse(saved) : DEFAULT_HEADER;
+      });
+
+      const [footerConfig, setFooterConfig] = useState(() => {
+        const saved = localStorage.getItem('smkbb_ps_footer_new');
+        return saved ? JSON.parse(saved) : DEFAULT_FOOTER;
+      });
+
+      const [securityConfig, setSecurityConfig] = useState(() => {
+        const saved = localStorage.getItem('smkbb_ps_security_new');
+        return saved ? JSON.parse(saved) : DEFAULT_SECURITY;
+      });
+
+      const [linksConfig, setLinksConfig] = useState(() => {
+        const saved = localStorage.getItem('smkbb_ps_links_new');
+        return saved ? JSON.parse(saved) : DEFAULT_LINKS;
+      });
+
+      const [portalConfig, setPortalConfig] = useState(() => {
+        const saved = localStorage.getItem('smkbb_ps_portal_new');
+        return saved ? JSON.parse(saved) : DEFAULT_PORTAL_SYSTEMS;
+      });
+
+      const [news, setNews] = useState(() => {
+        const saved = localStorage.getItem('smkbb_ps_news');
+        return saved ? JSON.parse(saved) : DEFAULT_NEWS;
+      });
+
+      const [gallery, setGallery] = useState(() => {
+        const saved = localStorage.getItem('smkbb_ps_gallery');
+        return saved ? JSON.parse(saved) : DEFAULT_GALLERY;
+      });
+
+      const [programs, setPrograms] = useState(() => {
+        const saved = localStorage.getItem('smkbb_ps_programs');
+        return saved ? JSON.parse(saved) : DEFAULT_PROGRAMS;
+      });
+
+      const [userRole, setUserRole] = useState('PELAJAR'); // PELAJAR, PENGAWAS_GURU, RUJUKAN_ADMIN, GPM_SYSTEM
+      const [isUnlocked, setIsUnlocked] = useState(false);
+      const [activeSystemTab, setActiveSystemTab] = useState('sistem1');
+      const [searchQuery, setSearchQuery] = useState('');
+
+      // Modal management
+      const [loginModalOpen, setLoginModalOpen] = useState(false);
+      const [selectedRoleInput, setSelectedRoleInput] = useState('PENGAWAS_GURU');
+      const [passwordInput, setPasswordInput] = useState('');
+      const [toastMessage, setToastMessage] = useState('');
+      const [modalConfirm, setModalConfirm] = useState({ isOpen: false, title: '', message: '', onConfirm: null });
+
+      // Admin Panel sub-tabs
+      const [adminSubTab, setAdminSubTab] = useState('branding');
+      const [editingItem, setEditingItem] = useState(null); // { type: 'front'|'portal', key, index }
+      const [editLabel, setEditLabel] = useState('');
+      const [editUrl, setEditUrl] = useState('');
+
+      // Custom elements editing state
+      const [newNewsTitle, setNewNewsTitle] = useState('');
+      const [newNewsSnippet, setNewNewsSnippet] = useState('');
+      const [newGalTitle, setNewGalTitle] = useState('');
+      const [newGalUrl, setNewGalUrl] = useState('');
+      const [newProgTitle, setNewProgTitle] = useState('');
+      const [newProgDate, setNewProgDate] = useState('');
+      const [newProgDesc, setNewProgDesc] = useState('');
+
+      const triggerToast = (msg) => {
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(''), 3000);
+      };
+
+      const handleLogoUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const updated = { ...headerConfig, logoPss: reader.result };
+            setHeaderConfig(updated);
+            localStorage.setItem('smkbb_ps_header_new', JSON.stringify(updated));
+            triggerToast("Logo PSS berjaya dimuat naik!");
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+      const handleMetaUpdate = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const updated = {
+          ...headerConfig,
+          title: form.title.value,
+          subtitle: form.subtitle.value
+        };
+        setHeaderConfig(updated);
+        localStorage.setItem('smkbb_ps_header_new', JSON.stringify(updated));
+        triggerToast("Maklumat pengepala berjaya dikemaskini!");
+      };
+
+      const handleFooterUpdate = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const updated = {
+          line1: form.line1.value,
+          line2: form.line2.value
+        };
+        setFooterConfig(updated);
+        localStorage.setItem('smkbb_ps_footer_new', JSON.stringify(updated));
+        triggerToast("Kandungan footer berjaya disimpan!");
+      };
+
+      const handleSecurityUpdate = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const updated = {
+          pwdLevel1: form.pwdLevel1.value,
+          pwdLevel2: form.pwdLevel2.value,
+          pwdLevel3: form.pwdLevel3.value
+        };
+        setSecurityConfig(updated);
+        localStorage.setItem('smkbb_ps_security_new', JSON.stringify(updated));
+        triggerToast("Kata laluan keselamatan dikemaskini!");
+      };
+
+      const handleLoginSubmit = (e) => {
+        e.preventDefault();
+        if (selectedRoleInput === 'PENGAWAS_GURU') {
+          if (passwordInput === securityConfig.pwdLevel1) {
+            setUserRole('PENGAWAS_GURU');
+            setIsUnlocked(true);
+            setLoginModalOpen(false);
+            setPasswordInput('');
+            triggerToast("Log Masuk Pengawas & Guru Berjaya!");
+          } else {
+            triggerToast("Akses Ditolak: Kata Laluan tidak sah.");
+          }
+        } else if (selectedRoleInput === 'RUJUKAN_ADMIN') {
+          if (passwordInput === securityConfig.pwdLevel2) {
+            setUserRole('RUJUKAN_ADMIN');
+            setIsUnlocked(true);
+            setLoginModalOpen(false);
+            setPasswordInput('');
+            triggerToast("Log Masuk Unit Perkhidmatan Rujukan Berjaya!");
+          } else {
+            triggerToast("Akses Ditolak: Kata Laluan tidak sah.");
+          }
+        } else if (selectedRoleInput === 'GPM_SYSTEM') {
+          if (passwordInput === securityConfig.pwdLevel3) {
+            setUserRole('GPM_SYSTEM');
+            setIsUnlocked(true);
+            setLoginModalOpen(false);
+            setPasswordInput('');
+            triggerToast("Log Masuk GPM / Unit Sistem Berjaya!");
+          } else {
+            triggerToast("Akses Ditolak: Kata Laluan tidak sah.");
+          }
+        }
+      };
+
+      const handleLogout = () => {
+        setUserRole('PELAJAR');
+        setIsUnlocked(false);
+        setActiveSystemTab('sistem1');
+        triggerToast("Anda telah keluar dari Portal Sistem.");
+      };
+
+      const startEditingLink = (type, key, index, item) => {
+        setEditingItem({ type, key, index });
+        setEditLabel(item.label);
+        setEditUrl(item.url);
+        const el = document.getElementById('edit-anchor');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      const saveLinkEdit = () => {
+        if (!editingItem) return;
+        const { type, key, index } = editingItem;
+        if (type === 'front') {
+          const updated = { ...linksConfig };
+          updated[key][index] = { ...updated[key][index], label: editLabel, url: editUrl };
+          setLinksConfig(updated);
+          localStorage.setItem('smkbb_ps_links_new', JSON.stringify(updated));
+        } else {
+          const updated = { ...portalConfig };
+          updated[key].items[index] = { ...updated[key].items[index], label: editLabel, url: editUrl };
+          setPortalConfig(updated);
+          localStorage.setItem('smkbb_ps_portal_new', JSON.stringify(updated));
+        }
+        setEditingItem(null);
+        triggerToast("Maklumat pautan berjaya disimpan!");
+      };
+
+      const deleteLink = (type, key, index) => {
+        setModalConfirm({
+          isOpen: true,
+          title: "Sahkan Pemadaman Pautan",
+          message: "Adakah anda pasti untuk mengeluarkan pautan ini daripada senarai secara kekal?",
+          onConfirm: () => {
+            if (type === 'front') {
+              const updated = { ...linksConfig };
+              updated[key].splice(index, 1);
+              setLinksConfig(updated);
+              localStorage.setItem('smkbb_ps_links_new', JSON.stringify(updated));
+            } else {
+              const updated = { ...portalConfig };
+              updated[key].items.splice(index, 1);
+              setPortalConfig(updated);
+              localStorage.setItem('smkbb_ps_portal_new', JSON.stringify(updated));
+            }
+            setModalConfirm({ isOpen: false, title: '', message: '', onConfirm: null });
+            triggerToast("Pautan berjaya dipadam!");
+          }
+        });
+      };
+
+      const addNewsItem = (e) => {
+        e.preventDefault();
+        if (!newNewsTitle.trim()) return;
+        const newItem = {
+          id: Date.now(),
+          title: newNewsTitle,
+          date: new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }),
+          snippet: newNewsSnippet
+        };
+        const updated = [newItem, ...news];
+        setNews(updated);
+        localStorage.setItem('smkbb_ps_news', JSON.stringify(updated));
+        setNewNewsTitle('');
+        setNewNewsSnippet('');
+        triggerToast("Berita berjaya ditambah!");
+      };
+
+      const deleteNewsItem = (id) => {
+        const updated = news.filter(item => item.id !== id);
+        setNews(updated);
+        localStorage.setItem('smkbb_ps_news', JSON.stringify(updated));
+        triggerToast("Berita berjaya dikeluarkan!");
+      };
+
+      const addGalleryItem = (e) => {
+        e.preventDefault();
+        if (!newGalTitle.trim() || !newGalUrl.trim()) return;
+        const newItem = {
+          id: Date.now(),
+          title: newGalTitle,
+          url: newGalUrl
+        };
+        const updated = [...gallery, newItem];
+        setGallery(updated);
+        localStorage.setItem('smkbb_ps_gallery', JSON.stringify(updated));
+        setNewGalTitle('');
+        setNewGalUrl('');
+        triggerToast("Gambar galeri ditambah!");
+      };
+
+      const deleteGalleryItem = (id) => {
+        const updated = gallery.filter(item => item.id !== id);
+        setGallery(updated);
+        localStorage.setItem('smkbb_ps_gallery', JSON.stringify(updated));
+        triggerToast("Gambar galeri dipadam!");
+      };
+
+      const addProgramItem = (e) => {
+        e.preventDefault();
+        if (!newProgTitle.trim() || !newProgDate.trim()) return;
+        const newItem = {
+          id: Date.now(),
+          title: newProgTitle,
+          date: newProgDate,
+          desc: newProgDesc
+        };
+        const updated = [...programs, newItem];
+        setPrograms(updated);
+        localStorage.setItem('smkbb_ps_programs', JSON.stringify(updated));
+        setNewProgTitle('');
+        setNewProgDate('');
+        setNewProgDesc('');
+        triggerToast("Program baru didaftarkan!");
+      };
+
+      const deleteProgramItem = (id) => {
+        const updated = programs.filter(item => item.id !== id);
+        setPrograms(updated);
+        localStorage.setItem('smkbb_ps_programs', JSON.stringify(updated));
+        triggerToast("Program dikeluarkan!");
+      };
+
+      const resetAllData = () => {
+        setModalConfirm({
+          isOpen: true,
+          title: "Sahkan Tetapan Semula",
+          message: "Tindakan ini akan memulihkan semua pautan, gambar, berita dan kata laluan asal kepada tetapan lalai kilang. Teruskan?",
+          onConfirm: () => {
+            localStorage.clear();
+            setHeaderConfig(DEFAULT_HEADER);
+            setFooterConfig(DEFAULT_FOOTER);
+            setSecurityConfig(DEFAULT_SECURITY);
+            setLinksConfig(DEFAULT_LINKS);
+            setPortalConfig(DEFAULT_PORTAL_SYSTEMS);
+            setNews(DEFAULT_NEWS);
+            setGallery(DEFAULT_GALLERY);
+            setPrograms(DEFAULT_PROGRAMS);
+            setUserRole('PELAJAR');
+            setIsUnlocked(false);
+            setModalConfirm({ isOpen: false, title: '', message: '', onConfirm: null });
+            triggerToast("Seluruh sistem dibersihkan!");
+          }
+        });
+      };
+
+      // Helper dynamic icons
+      const renderIcon = (name) => {
+        const cls = "w-5 h-5";
+        switch (name) {
+          case 'database': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" /></svg>;
+          case 'book': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>;
+          case 'archive': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>;
+          case 'folder': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>;
+          case 'help': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>;
+          case 'graduation': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" /></svg>;
+          case 'form': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>;
+          case 'award': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5a2 2 0 10-2 2h2zm0 0h4m-4 0H8m12 9a4 4 0 11-8 0 4 4 0 018 0zM8 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>;
+          case 'facebook': return <svg className={cls} fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" /></svg>;
+          case 'instagram': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><rect x="2" y="2" width="20" height="20" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" /><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" /></svg>;
+          case 'youtube': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 10l-4 3v-6l4 3z" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg>;
+          case 'tiktok': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 18a4 4 0 11-4-4h4v8M19 6a3 3 0 01-3-3M16 9a9 9 0 005-2v3a6 6 0 01-5-1" /></svg>;
+          case 'users': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>;
+          case 'shield': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>;
+          case 'user-plus': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>;
+          case 'alert': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>;
+          case 'lock': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>;
+          case 'clock': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>;
+          case 'newspaper': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" /></svg>;
+          case 'sun': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 7a5 5 0 100 10 5 5 0 000-10z" /></svg>;
+          case 'coffee': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 7.5h.5a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-.5M3 10.5V18a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7.5M10 2.5a2 2 0 0 1 2 2v1.5a2 2 0 0 1-4 0V4.5a2 2 0 0 1 2-2Z" /></svg>;
+          case 'star': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.36 1.252.588 1.81l-3.97 2.88a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.971-2.88a1 1 0 00-1.176 0l-3.97 2.88c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.97-2.88c-.773-.558-.375-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg>;
+          case 'calendar': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 3V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>;
+          case 'home': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>;
+          case 'cloud': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>;
+          case 'box': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>;
+          case 'check-circle': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>;
+          case 'dashboard': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>;
+          case 'list': return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>;
+          default: return <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>;
+        }
+      };
+
+      const hasKawalanAkses = userRole === 'RUJUKAN_ADMIN' || userRole === 'GPM_SYSTEM';
+
+      return (
+        <div className="min-h-screen bg-slate-100 text-slate-900 font-sans flex flex-col antialiased">
+          
+          {/* TOP HEADER STATUS */}
+          <header className="bg-slate-950 text-white shadow-xl relative overflow-hidden">
+            <div className="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none"></div>
+            <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between relative z-10">
+              
+              <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-5 text-center sm:text-left">
+                {/* Embedded Logo PSS with custom fallback */}
+                <div className="w-24 h-24 bg-white p-1 rounded-2xl shadow-xl border-2 border-emerald-500 overflow-hidden shrink-0 flex items-center justify-center">
+                  <img 
+                    src={headerConfig.logoPss} 
+                    alt="Logo PSS" 
+                    className="w-full h-full object-contain"
+                    onError={(e) => { e.target.src = "6212802045325020270.jpg"; }}
+                  />
+                </div>
+                <div>
+                  <div className="text-xs font-black text-emerald-400 tracking-widest uppercase">PORTAL RASMI</div>
+                  <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{headerConfig.title}</h1>
+                  <p className="text-xs text-slate-300 font-medium italic mt-0.5">"{headerConfig.subtitle}"</p>
+                </div>
+              </div>
+
+              {/* Status Log Masuk / Portal button */}
+              <div className="mt-6 lg:mt-0 flex flex-col items-center lg:items-end space-y-2">
+                {isUnlocked ? (
+                  <div className="flex flex-col sm:flex-row items-center gap-3">
+                    <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider">
+                      {userRole === 'GPM_SYSTEM' ? 'GPM / Unit Sistem' : 
+                       userRole === 'RUJUKAN_ADMIN' ? 'Rujukan Admin' : 'Pengawas / Guru PSS'}
+                    </span>
+                    <button 
+                      onClick={handleLogout}
+                      className="bg-red-600 hover:bg-red-500 text-white px-5 py-2 rounded-xl text-xs font-bold transition-all shadow-md"
+                    >
+                      Log Keluar
+                    </button>
+                  </div>
+                ) : (
+                  <button 
+                    onClick={() => setLoginModalOpen(true)}
+                    className="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-xl text-xs font-black tracking-wider transition-all shadow-lg flex items-center space-x-2 border border-emerald-500/30"
+                  >
+                    <svg className="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                    </svg>
+                    <span>PORTAL SISTEM</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {}
+          {/* STICKY NAV BAR */}
+          <nav className="bg-emerald-950 text-white border-b border-emerald-800 sticky top-0 z-40 shadow-md">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between py-3 text-xs overflow-x-auto whitespace-nowrap scrollbar-none">
+                <div className="flex space-x-6 font-bold">
+                  <a href="#maklumat-utama" className="hover:text-emerald-300 transition-colors">Laman Utama</a>
+                  <a href="#kpssk-section" className="hover:text-emerald-300 transition-colors">KPSSK / OPAC</a>
+                  <a href="#nilam-section" className="hover:text-emerald-300 transition-colors">NILAM</a>
+                  <a href="#media-section" className="hover:text-emerald-300 transition-colors">Media PSS</a>
+                  <a href="#berita-section" className="hover:text-emerald-300 transition-colors">Berita</a>
+                  <a href="#galeri-section" className="hover:text-emerald-300 transition-colors">Galeri</a>
+                  <a href="#program-section" className="hover:text-emerald-300 transition-colors">Program</a>
+                </div>
+                {isUnlocked && (
+                  <a href="#portal-sistem-section" className="text-amber-400 font-black hover:underline animate-pulse pl-4 shrink-0">
+                    Akses Portal Pengurusan &rarr;
+                  </a>
+                )}
+              </div>
+            </div>
+          </nav>
+
+          {/* MAIN PAGE CONTAINER */}
+          <main className="flex-grow max-w-7xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-12">
+            
+            {/* HERO CAROUSEL / WELCOME & NEWS */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 bg-gradient-to-br from-emerald-900 to-slate-900 text-white rounded-3xl p-8 sm:p-10 shadow-2xl flex flex-col justify-between relative overflow-hidden border border-emerald-800">
+                <div className="absolute right-0 bottom-0 opacity-5 pointer-events-none transform translate-y-10 translate-x-10">
+                  <svg className="w-96 h-96 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </div>
+                <div className="relative z-10 space-y-5">
+                  <span className="bg-emerald-500 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full">Selamat Datang ke</span>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight uppercase text-emerald-300">
+                    {headerConfig.title}
+                  </h2>
+                  <p className="text-slate-300 text-sm max-w-xl leading-relaxed">
+                    Sistem portal bersepadu ini menyatukan semua sistem rujukan utama, borang NILAM, katalog OPAC, tugasan harian pengawas, dan maklumat rasmi Pusat Sumber SMKBB.
+                  </p>
+                </div>
+                <div className="mt-8 relative z-10 flex flex-wrap gap-3">
+                  <a href="#maklumat-utama" className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-6 py-3.5 rounded-xl shadow-lg transition-all">
+                    Mula Meneroka
+                  </a>
+                  <a href="#berita-section" className="border border-white/20 hover:bg-white/5 text-white font-bold text-xs px-6 py-3.5 rounded-xl transition-all">
+                    Pengumuman Terkini
+                  </a>
+                </div>
+              </div>
+
+              {/* QUICK UPDATE BOX */}
+              <div className="bg-white rounded-3xl p-6 shadow-xl border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center space-x-2.5 border-b border-slate-100 pb-3 mb-4">
+                    <span className="p-2 bg-emerald-50 text-emerald-800 rounded-xl">
+                      {renderIcon('newspaper')}
+                    </span>
+                    <h3 className="font-extrabold text-slate-800 text-xs tracking-wider uppercase">Pengumuman Terkini</h3>
+                  </div>
+                  <div className="space-y-4">
+                    {news.slice(0, 3).map(item => (
+                      <div key={item.id} className="group border-l-4 border-emerald-600 pl-3 py-1 hover:bg-slate-50 rounded-r-xl transition-colors">
+                        <span className="text-[10px] text-slate-400 font-semibold">{item.date}</span>
+                        <h4 className="font-extrabold text-slate-800 text-xs group-hover:text-emerald-950 leading-snug">{item.title}</h4>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <a href="#berita-section" className="w-full text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs py-3 rounded-xl mt-4 transition-all">
+                  Lihat Semua Berita
+                </a>
+              </div>
+            </div>
+
+            {/* SEKSYEN 3: PAPARAN DEPAN - MAKLUMAT UTAMA */}
+            <section id="maklumat-utama" className="space-y-8">
+              <div className="border-b border-slate-300 pb-3 flex items-center space-x-3">
+                <span className="bg-emerald-800 text-white font-black text-sm px-2.5 py-0.5 rounded-lg">3</span>
+                <h2 className="text-xl font-extrabold text-slate-900 tracking-tight uppercase">Paparan Depan - Maklumat Utama (Umum)</h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                {/* 1. KPSSK / OPAC Card */}
+                <div id="kpssk-section" className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div className="bg-gradient-to-r from-emerald-950 to-emerald-800 text-white p-5 flex items-center justify-between">
+                      <h3 className="font-extrabold text-sm tracking-wider uppercase">1. KPSSK / OPAC</h3>
+                      {renderIcon('database')}
+                    </div>
+                    <div className="p-5 space-y-3">
+                      {linksConfig.kpssk.map((link, idx) => (
+                        <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                          <div className="flex items-center space-x-3 truncate">
+                            <span className="text-emerald-800">{renderIcon(link.icon)}</span>
+                            <span className="text-xs font-bold text-slate-800 truncate">{link.label}</span>
+                          </div>
+                          <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:text-emerald-950 text-xs font-black shrink-0">Buka &rarr;</a>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. NILAM Card */}
+                <div id="nilam-section" className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div className="bg-gradient-to-r from-emerald-950 to-emerald-800 text-white p-5 flex items-center justify-between">
+                      <h3 className="font-extrabold text-sm tracking-wider uppercase">2. NILAM</h3>
+                      {renderIcon('award')}
+                    </div>
+                    <div className="p-5 space-y-3 max-h-[420px] overflow-y-auto">
+                      {linksConfig.nilam.map((link, idx) => (
+                        <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                          <div className="flex items-center space-x-3 truncate">
+                            <span className="text-emerald-800">{renderIcon(link.icon)}</span>
+                            <span className="text-xs font-bold text-slate-800 truncate">{link.label}</span>
+                          </div>
+                          <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:text-emerald-950 text-xs font-black shrink-0">Buka &rarr;</a>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Media Sosial Card */}
+                <div id="media-section" className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div className="bg-gradient-to-r from-emerald-950 to-emerald-800 text-white p-5 flex items-center justify-between">
+                      <h3 className="font-extrabold text-sm tracking-wider uppercase">3. Media Sosial</h3>
+                      {renderIcon('youtube')}
+                    </div>
+                    <div className="p-5 space-y-3">
+                      {linksConfig.media_sosial.map((link, idx) => (
+                        <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                          <div className="flex items-center space-x-3 truncate">
+                            <span className="text-emerald-800">{renderIcon(link.icon)}</span>
+                            <span className="text-xs font-bold text-slate-800 truncate">{link.label}</span>
+                          </div>
+                          <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:text-emerald-950 text-xs font-black shrink-0">Buka &rarr;</a>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. Carta Organisasi Card */}
+                <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div className="bg-gradient-to-r from-emerald-950 to-emerald-800 text-white p-5 flex items-center justify-between">
+                      <h3 className="font-extrabold text-sm tracking-wider uppercase">4. Carta Organisasi</h3>
+                      {renderIcon('users')}
+                    </div>
+                    <div className="p-5 space-y-3">
+                      {linksConfig.carta_org.map((link, idx) => (
+                        <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
+                          <div className="flex items-center space-x-3 truncate">
+                            <span className="text-emerald-800">{renderIcon(link.icon)}</span>
+                            <span className="text-xs font-bold text-slate-800 truncate">{link.label}</span>
+                          </div>
+                          <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:text-emerald-950 text-xs font-black shrink-0">Buka &rarr;</a>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 5. Borang Aduan / Maklum Balas */}
+                <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div className="bg-gradient-to-r from-emerald-950 to-emerald-800 text-white p-5 flex items-center justify-between">
+                      <h3 className="font-extrabold text-sm tracking-wider uppercase">5. Aduan & Maklum Balas</h3>
+                      {renderIcon('alert')}
+                    </div>
+                    <div className="p-6 text-center space-y-4">
+                      <p className="text-xs text-slate-500 leading-relaxed">
+                        Sila kemukakan aduan, maklum balas atau ulasan kerosakan peralatan bagi membolehkan tindakan susulan diambil oleh pihak pentadbiran PSS.
+                      </p>
+                      <div className="w-14 h-14 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
+                        {renderIcon('alert')}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-5 border-t border-slate-100">
+                    <a 
+                      href="https://docs.google.com/forms/d/e/1FAIpQLSdx2jXG6khpSwOoKrIrsm9koQrciqsgtV3MJ-VgDJcvfUyELA/viewform?usp=header" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="w-full block text-center bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold text-xs py-3 rounded-xl transition-all shadow"
+                    >
+                      Buka Borang Aduan Umum
+                    </a>
+                  </div>
+                </div>
+
+                {/* Portal Sistem Direct Access */}
+                <div className="bg-slate-900 text-white rounded-3xl p-6 shadow-2xl flex flex-col justify-between border border-slate-800">
+                  <div>
+                    <h3 className="font-black text-emerald-400 text-xs tracking-widest uppercase border-b border-slate-800 pb-2 mb-3">Portal Sistem Gated</h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      Sistem 1 hingga 8 dikhaskan untuk kegunaan Lembaga Pengawas PSS bertauliah, guru-guru, dan GPM. Pengguna memerlukan log masuk keselamatan.
+                    </p>
+                  </div>
+                  <div className="mt-6">
+                    {!isUnlocked ? (
+                      <button 
+                        onClick={() => setLoginModalOpen(true)}
+                        className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-3.5 rounded-xl shadow-lg transition-all text-center"
+                      >
+                        Masuk Portal Sistem
+                      </button>
+                    ) : (
+                      <a 
+                        href="#portal-sistem-section"
+                        className="w-full block text-center bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs py-3.5 rounded-xl shadow-lg transition-all"
+                      >
+                        Sistem Berjaya Nyahkunci
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+            </section>
+
+            {/* 6. BERITA TERKINI SECTION */}
+            <section id="berita-section" className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xl space-y-6">
+              <div className="border-b border-slate-100 pb-3">
+                <h3 className="font-extrabold text-slate-800 text-sm tracking-wider uppercase flex items-center space-x-2.5">
+                  <span className="w-2.5 h-5 bg-emerald-600 rounded"></span>
+                  <span>6. Berita Terkini & Pengumuman PSS</span>
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {news.map(item => (
+                  <div key={item.id} className="border border-slate-100 rounded-2xl p-5 hover:shadow-md transition-all flex flex-col justify-between bg-slate-50/50">
+                    <div>
+                      <span className="text-[10px] text-emerald-700 font-extrabold tracking-wider uppercase bg-emerald-100/60 px-2 py-0.5 rounded-md">{item.date}</span>
+                      <h4 className="font-bold text-slate-800 text-sm mt-3 mb-2">{item.title}</h4>
+                      <p className="text-xs text-slate-500 leading-relaxed">{item.snippet}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 7. GALERI PSS */}
+            <section id="galeri-section" className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xl space-y-6">
+              <div className="border-b border-slate-100 pb-3">
+                <h3 className="font-extrabold text-slate-800 text-sm tracking-wider uppercase flex items-center space-x-2.5">
+                  <span className="w-2.5 h-5 bg-emerald-600 rounded"></span>
+                  <span>7. Galeri PSS & TVPSS Aktiviti</span>
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {gallery.map(item => (
+                  <div key={item.id} className="group relative rounded-2xl overflow-hidden border border-slate-100 shadow-lg bg-slate-900">
+                    <div className="h-56 relative overflow-hidden">
+                      <img src={item.url} alt={item.title} className="w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-100 transition-all duration-300" />
+                    </div>
+                    <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-slate-950 to-transparent text-white">
+                      <h4 className="text-xs font-black tracking-wider uppercase">{item.title}</h4>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 8. PROGRAM AKTIVITI */}
+            <section id="program-section" className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xl space-y-6">
+              <div className="border-b border-slate-100 pb-3">
+                <h3 className="font-extrabold text-slate-800 text-sm tracking-wider uppercase flex items-center space-x-2.5">
+                  <span className="w-2.5 h-5 bg-emerald-600 rounded"></span>
+                  <span>8. Takwim & Program Aktiviti</span>
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {programs.map(item => (
+                  <div key={item.id} className="flex items-start space-x-4 p-5 bg-slate-50 rounded-2xl hover:bg-slate-100/70 transition-colors border border-slate-100">
+                    <div className="p-3 bg-emerald-100 text-emerald-800 rounded-xl font-bold text-xs text-center min-w-24 shadow-sm">
+                      {item.date}
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-slate-800 text-sm mb-1">{item.title}</h4>
+                      <p className="text-xs text-slate-500 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {}
+            {/* 2. PORTAL SISTEM (GATED AREA) */}
+            <section id="portal-sistem-section" className="pt-8 border-t-2 border-slate-300 space-y-8">
+              <div className="border-b border-slate-300 pb-3 flex items-center space-x-3">
+                <span className="bg-emerald-800 text-white font-black text-sm px-2.5 py-0.5 rounded-lg">2</span>
+                <h2 className="text-xl font-extrabold text-slate-900 tracking-tight uppercase">Portal Sistem (Kawalan Keselamatan)</h2>
+              </div>
+
+              {!isUnlocked ? (
+                <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-xl text-center max-w-lg mx-auto">
+                  <div className="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-amber-200 text-amber-500">
+                    <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-800 mb-2">Akses Sistem Terkunci</h3>
+                  <p className="text-xs text-slate-500 leading-relaxed mb-6">
+                    Sila log masuk menggunakan pilihan peranan akaun anda bagi mencapai pangkalan data khusus GPM dan unit pengurus sistem.
+                  </p>
+                  <button 
+                    onClick={() => setLoginModalOpen(true)}
+                    className="bg-emerald-800 hover:bg-emerald-700 text-white font-black text-xs px-6 py-3 rounded-xl shadow transition-all"
+                  >
+                    Log Masuk Sekarang
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-8 animate-fadeIn">
+                  
+                  {/* Grid for 8 Portal Systems */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {Object.keys(portalConfig).map((key, index) => {
+                      const sys = portalConfig[key];
+                      const isActive = activeSystemTab === key;
+                      return (
+                        <div 
+                          key={key}
+                          className={`bg-white rounded-3xl p-5 border shadow-xl transition-all duration-300 flex flex-col justify-between ${
+                            isActive ? 'border-emerald-600 ring-2 ring-emerald-600/20' : 'border-slate-200'
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between mb-3">
+                              <span className={`w-3 h-3 rounded-full ${isActive ? 'bg-emerald-600' : 'bg-slate-300'}`}></span>
+                              <span className="text-[10px] text-slate-400 font-bold uppercase">{key}</span>
+                            </div>
+                            <h4 className="font-extrabold text-slate-800 text-xs mb-2 leading-snug">{sys.title}</h4>
+                            <p className="text-[11px] text-slate-500 leading-relaxed mb-4">{sys.desc}</p>
+                          </div>
+                          <button 
+                            onClick={() => {
+                              setActiveSystemTab(key);
+                              const el = document.getElementById('details-panel');
+                              if (el) el.scrollIntoView({ behavior: 'smooth' });
+                            }}
+                            className={`w-full py-2.5 rounded-xl text-xs font-black transition-all text-center ${
+                              isActive 
+                                ? 'bg-emerald-800 text-white shadow-md' 
+                                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                            }`}
+                          >
+                            Akses Sistem
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* DETAILS AND CONTROLLER PANEL AREA */}
+                  <div id="details-panel" className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-4">
+                    
+                    {/* Active System Details Form */}
+                    <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-xl p-6 space-y-6">
+                      <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+                        <span className="bg-emerald-800 text-white px-2.5 py-0.5 rounded text-xs">4</span>
+                        <h3 className="font-extrabold text-slate-800 text-xs tracking-wider uppercase">PORTAL SISTEM - DETAIL SISTEM (AKTIF)</h3>
+                      </div>
+
+                      <div className="bg-slate-900 text-white p-5 rounded-2xl flex items-center justify-between">
+                        <div>
+                          <h4 className="font-black text-sm text-emerald-400">{portalConfig[activeSystemTab].title}</h4>
+                          <p className="text-xs text-slate-300 mt-1">{portalConfig[activeSystemTab].desc}</p>
+                        </div>
+                      </div>
+
+                      {activeSystemTab === 'sistem8' ? (
+                        /* MASTER CONTROL SYSTEM 8 */
+                        <div>
+                          {!hasKawalanAkses ? (
+                            <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-900">
+                              <svg className="w-12 h-12 text-red-500 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                              <h4 className="font-extrabold text-sm uppercase">Akses Dihadkan</h4>
+                              <p className="text-xs text-red-700 leading-relaxed mt-1">
+                                Peranan anda tidak dibenarkan mengakses Dashboard Kawalan ini. Akses penuh hanya diberikan kepada **Pengawas PSS (Unit Perkhidmatan Rujukan)** dan **GPM / Unit Sistem**.
+                              </p>
+                            </div>
+                          ) : (
+                            <div id="admin-panel" className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-6">
+                              <div className="border-b border-slate-200 pb-3 flex justify-between items-center">
+                                <h4 className="font-black text-slate-900 text-xs tracking-widest uppercase">MASTER CONTROL WEBSITE (KAWALAN PENUH)</h4>
+                                <button 
+                                  onClick={resetAllData}
+                                  className="bg-red-600 hover:bg-red-500 text-white text-[10px] font-black px-3 py-1.5 rounded-lg transition-all"
+                                >
+                                  Reset Semua Data Portal
+                                </button>
+                              </div>
+
+                              {/* Tabs inside master control */}
+                              <div className="flex border-b border-slate-200 overflow-x-auto space-x-1">
+                                <button 
+                                  onClick={() => setAdminSubTab('branding')}
+                                  className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors whitespace-nowrap ${adminSubTab === 'branding' ? 'bg-emerald-800 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
+                                >
+                                  Nama & Logo PSS
+                                </button>
+                                <button 
+                                  onClick={() => setAdminSubTab('passwords')}
+                                  className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors whitespace-nowrap ${adminSubTab === 'passwords' ? 'bg-emerald-800 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
+                                >
+                                  Ubah Kata Laluan
+                                </button>
+                                <button 
+                                  onClick={() => setAdminSubTab('links')}
+                                  className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors whitespace-nowrap ${adminSubTab === 'links' ? 'bg-emerald-800 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
+                                >
+                                  Kandungan Pautan
+                                </button>
+                                <button 
+                                  onClick={() => setAdminSubTab('dynamic_content')}
+                                  className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors whitespace-nowrap ${adminSubTab === 'dynamic_content' ? 'bg-emerald-800 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
+                                >
+                                  Urus Berita, Galeri & Takwim
+                                </button>
+                              </div>
+
+                              {/* SUBTAB 1: Branding & Logo */}
+                              {adminSubTab === 'branding' && (
+                                <div className="space-y-4 bg-white p-4 rounded-xl border border-slate-150">
+                                  <form onSubmit={handleMetaUpdate} className="space-y-3">
+                                    <div>
+                                      <label className="block text-xs font-bold text-slate-600 mb-1">Nama PSS di Paparan Umum</label>
+                                      <input type="text" name="title" defaultValue={headerConfig.title} className="px-3 py-2 border border-slate-300 rounded-lg text-xs w-full font-bold focus:ring-1 focus:ring-emerald-800" required />
+                                    </div>
+                                    <div>
+                                      <label className="block text-xs font-bold text-slate-600 mb-1">Slogan PSS</label>
+                                      <input type="text" name="subtitle" defaultValue={headerConfig.subtitle} className="px-3 py-2 border border-slate-300 rounded-lg text-xs w-full italic focus:ring-1 focus:ring-emerald-800" required />
+                                    </div>
+                                    <button type="submit" className="bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2 rounded-lg">Simpan Tetapan Utama</button>
+                                  </form>
+
+                                  <div className="border-t border-slate-100 pt-4 space-y-3">
+                                    <label className="block text-xs font-bold text-slate-600 mb-1">Muat Naik Gambar Logo PSS (Upload Image)</label>
+                                    <input 
+                                      type="file" 
+                                      accept="image/*"
+                                      onChange={handleLogoUpload}
+                                      className="text-xs text-slate-600 file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+                                    />
+                                    <p className="text-[10px] text-slate-400">Pilih gambar logo baru dari peranti anda untuk kemas kini automatik di peranti ini.</p>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* SUBTAB 2: Password Management */}
+                              {adminSubTab === 'passwords' && (
+                                <form onSubmit={handleSecurityUpdate} className="space-y-4 bg-white p-4 rounded-xl border border-slate-150">
+                                  <h5 className="text-xs font-bold text-slate-800 uppercase">Ubah Kata Laluan Keselamatan Portal</h5>
+                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                      <label className="block text-xs text-slate-500 mb-1">Pengawas & Guru PSS</label>
+                                      <input type="text" name="pwdLevel1" defaultValue={securityConfig.pwdLevel1} className="px-3 py-2 border border-slate-300 rounded-lg text-xs w-full font-mono focus:ring-1 focus:ring-emerald-800" required />
+                                    </div>
+                                    <div>
+                                      <label className="block text-xs text-slate-500 mb-1">Rujukan Admin</label>
+                                      <input type="text" name="pwdLevel2" defaultValue={securityConfig.pwdLevel2} className="px-3 py-2 border border-slate-300 rounded-lg text-xs w-full font-mono focus:ring-1 focus:ring-emerald-800" required />
+                                    </div>
+                                    <div>
+                                      <label className="block text-xs text-slate-500 mb-1">GPM / Unit Sistem</label>
+                                      <input type="text" name="pwdLevel3" defaultValue={securityConfig.pwdLevel3} className="px-3 py-2 border border-slate-300 rounded-lg text-xs w-full font-mono focus:ring-1 focus:ring-emerald-800" required />
+                                    </div>
+                                  </div>
+                                  <button type="submit" className="bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-lg">Kemaskini Semua Kata Laluan</button>
+                                </form>
+                              )}
+
+                              {/* SUBTAB 3: Link Management */}
+                              {adminSubTab === 'links' && (
+                                <div className="space-y-4">
+                                  <p className="text-[11px] text-slate-500">Pilih pautan di bawah untuk melakukan suntingan pantas.</p>
+                                  
+                                  {/* List Public Links */}
+                                  <div className="bg-white p-4 rounded-xl border border-slate-150 space-y-2 max-h-48 overflow-y-auto">
+                                    <h5 className="text-[10px] font-black uppercase text-emerald-800 mb-2">1. Pautan Umum / Paparan Depan</h5>
+                                    {Object.keys(linksConfig).map(key => (
+                                      <div key={key} className="space-y-1">
+                                        <div className="text-[9px] font-bold text-slate-400 uppercase">{key}</div>
+                                        {linksConfig[key].map((item, idx) => (
+                                          <div key={idx} className="flex justify-between items-center p-2 bg-slate-50 rounded-lg text-xs">
+                                            <span className="truncate font-medium max-w-xs">{item.label}</span>
+                                            <div className="flex space-x-2">
+                                              <button onClick={() => startEditingLink('front', key, idx, item)} className="text-emerald-700 hover:underline font-bold text-[10px]">Sunting</button>
+                                              <button onClick={() => deleteLink('front', key, idx)} className="text-red-600 hover:underline font-bold text-[10px]">Padam</button>
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    ))}
+                                  </div>
+
+                                  {/* List Portal Links */}
+                                  <div className="bg-white p-4 rounded-xl border border-slate-150 space-y-2 max-h-48 overflow-y-auto">
+                                    <h5 className="text-[10px] font-black uppercase text-emerald-800 mb-2">2. Pautan Khusus / Portal Sistem</h5>
+                                    {Object.keys(portalConfig).map(key => (
+                                      <div key={key} className="space-y-1">
+                                        <div className="text-[9px] font-bold text-slate-400 uppercase">{portalConfig[key].title}</div>
+                                        {portalConfig[key].items.map((item, idx) => (
+                                          <div key={idx} className="flex justify-between items-center p-2 bg-slate-50 rounded-lg text-xs">
+                                            <span className="truncate font-medium max-w-xs">{item.label}</span>
+                                            <div className="flex space-x-2">
+                                              <button onClick={() => startEditingLink('portal', key, idx, item)} className="text-emerald-700 hover:underline font-bold text-[10px]">Sunting</button>
+                                              <button onClick={() => deleteLink('portal', key, idx)} className="text-red-600 hover:underline font-bold text-[10px]">Padam</button>
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    ))}
+                                  </div>
+
+                                  <div id="edit-anchor"></div>
+                                  {editingItem && (
+                                    <div className="bg-amber-100/50 p-4 rounded-xl border border-amber-200 space-y-3">
+                                      <h5 className="text-xs font-black text-amber-950 uppercase">Menyunting Pautan Terpilih</h5>
+                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <input type="text" value={editLabel} onChange={(e) => setEditLabel(e.target.value)} placeholder="Nama Label" className="px-3 py-1.5 border border-slate-300 rounded text-xs bg-white w-full" />
+                                        <input type="text" value={editUrl} onChange={(e) => setEditUrl(e.target.value)} placeholder="Pautan URL" className="px-3 py-1.5 border border-slate-300 rounded text-xs bg-white w-full" />
+                                      </div>
+                                      <div className="flex space-x-2 justify-end">
+                                        <button onClick={() => setEditingItem(null)} className="bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">Batal</button>
+                                        <button onClick={saveLinkEdit} className="bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Simpan</button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* SUBTAB 4: News, Gallery & Calendar Management */}
+                              {adminSubTab === 'dynamic_content' && (
+                                <div className="space-y-6">
+                                  
+                                  {/* Urus Berita Form */}
+                                  <div className="bg-white p-4 rounded-xl border border-slate-150 space-y-3">
+                                    <h5 className="text-xs font-bold text-slate-800 uppercase border-b pb-1">Urus Berita & Pengumuman</h5>
+                                    <form onSubmit={addNewsItem} className="space-y-2">
+                                      <input type="text" value={newNewsTitle} onChange={(e) => setNewNewsTitle(e.target.value)} placeholder="Tajuk Berita" className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-full" required />
+                                      <textarea value={newNewsSnippet} onChange={(e) => setNewNewsSnippet(e.target.value)} placeholder="Ringkasan atau isi kandungan pengumuman..." className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-full h-16" required></textarea>
+                                      <button type="submit" className="bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg">+ Tambah Berita</button>
+                                    </form>
+                                    <div className="max-h-32 overflow-y-auto space-y-1 pt-2">
+                                      {news.map(item => (
+                                        <div key={item.id} className="flex justify-between items-center text-xs p-1.5 bg-slate-50 rounded">
+                                          <span className="truncate max-w-xs">{item.title}</span>
+                                          <button onClick={() => deleteNewsItem(item.id)} className="text-red-600 hover:underline font-bold text-[10px]">Padam</button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  {/* Urus Galeri Form */}
+                                  <div className="bg-white p-4 rounded-xl border border-slate-150 space-y-3">
+                                    <h5 className="text-xs font-bold text-slate-800 uppercase border-b pb-1">Urus Galeri Album</h5>
+                                    <form onSubmit={addGalleryItem} className="space-y-2">
+                                      <input type="text" value={newGalTitle} onChange={(e) => setNewGalTitle(e.target.value)} placeholder="Kapsyen Gambar" className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-full" required />
+                                      <input type="text" value={newGalUrl} onChange={(e) => setNewGalUrl(e.target.value)} placeholder="URL Gambar (unsplash, etc.)" className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-full" required />
+                                      <button type="submit" className="bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg">+ Tambah Gambar</button>
+                                    </form>
+                                    <div className="max-h-32 overflow-y-auto space-y-1 pt-2">
+                                      {gallery.map(item => (
+                                        <div key={item.id} className="flex justify-between items-center text-xs p-1.5 bg-slate-50 rounded">
+                                          <span className="truncate max-w-xs">{item.title}</span>
+                                          <button onClick={() => deleteGalleryItem(item.id)} className="text-red-600 hover:underline font-bold text-[10px]">Padam</button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  {/* Urus Program Form */}
+                                  <div className="bg-white p-4 rounded-xl border border-slate-150 space-y-3">
+                                    <h5 className="text-xs font-bold text-slate-800 uppercase border-b pb-1">Urus Program Aktiviti</h5>
+                                    <form onSubmit={addProgramItem} className="space-y-2">
+                                      <div className="grid grid-cols-2 gap-2">
+                                        <input type="text" value={newProgTitle} onChange={(e) => setNewProgTitle(e.target.value)} placeholder="Nama Program" className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-full" required />
+                                        <input type="text" value={newProgDate} onChange={(e) => setNewProgDate(e.target.value)} placeholder="Tarikh (e.g. Julai 2026)" className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-full" required />
+                                      </div>
+                                      <input type="text" value={newProgDesc} onChange={(e) => setNewProgDesc(e.target.value)} placeholder="Huraian ringkas aktiviti..." className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-full" required />
+                                      <button type="submit" className="bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg">+ Tambah Program</button>
+                                    </form>
+                                    <div className="max-h-32 overflow-y-auto space-y-1 pt-2">
+                                      {programs.map(item => (
+                                        <div key={item.id} className="flex justify-between items-center text-xs p-1.5 bg-slate-50 rounded">
+                                          <span className="truncate max-w-xs">{item.title}</span>
+                                          <button onClick={() => deleteProgramItem(item.id)} className="text-red-600 hover:underline font-bold text-[10px]">Padam</button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                </div>
+                              )}
+
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        /* Standard Link Viewer Grid (1-7) */
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {portalConfig[activeSystemTab].items.map((item, idx) => (
+                            <div 
+                              key={idx} 
+                              className="flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-200 transition-all shadow-sm group"
+                            >
+                              <div className="flex items-center space-x-3 truncate">
+                                <span className="p-2.5 bg-emerald-50 text-emerald-800 rounded-xl group-hover:bg-emerald-800 group-hover:text-white transition-colors duration-200 shadow-sm">
+                                  {renderIcon(item.icon)}
+                                </span>
+                                <span className="text-xs font-extrabold text-slate-800 truncate">{item.label}</span>
+                              </div>
+                              <a 
+                                href={item.url} 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
+                                className="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow"
+                              >
+                                Buka
+                              </a>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                    </div>
+
+                    {/* Left Summary Block */}
+                    <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 space-y-4 flex flex-col justify-between">
+                      <div>
+                        <div className="border-b border-slate-100 pb-3">
+                          <h3 className="font-extrabold text-slate-800 text-xs tracking-wider uppercase">5. Ringkasan Portal Sistem</h3>
+                        </div>
+                        <div className="space-y-3 mt-4">
+                          {Object.keys(portalConfig).map((key, idx) => {
+                            const sys = portalConfig[key];
+                            return (
+                              <div 
+                                key={key}
+                                onClick={() => {
+                                  setActiveSystemTab(key);
+                                  const el = document.getElementById('details-panel');
+                                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                                }}
+                                className={`flex items-start space-x-3 p-3 rounded-2xl cursor-pointer transition-all border ${
+                                  activeSystemTab === key 
+                                    ? 'bg-emerald-50 border-emerald-500 shadow-sm' 
+                                    : 'bg-slate-50 border-transparent hover:bg-slate-100'
+                                }`}
+                              >
+                                <span className="w-6 h-6 bg-emerald-800 text-white text-xs font-bold rounded-lg flex items-center justify-center shrink-0">
+                                  {idx + 1}
+                                </span>
+                                <div className="truncate">
+                                  <h4 className="font-extrabold text-xs text-slate-800 leading-tight truncate">{sys.title.split('. ')[1]}</h4>
+                                  <p className="text-[10px] text-slate-400 mt-0.5 leading-snug truncate">{sys.desc}</p>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+              )}
+            </section>
+
+          </main>
+
+          {/* FOOTER */}
+          <footer className="bg-emerald-950 text-slate-400 py-8 mt-16 border-t-4 border-emerald-600">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-xs space-y-4 md:space-y-0 text-center md:text-left">
+              <div>
+                <span className="font-extrabold text-white text-sm">{footerConfig.line1}</span>
+                <p className="mt-1">{footerConfig.line2}</p>
+              </div>
+              <div className="text-emerald-500 font-mono tracking-wider text-[10px] uppercase">
+                "Pusat Sumber Nadi Ilmu, Pemangkin Kecemerlangan"
+              </div>
+            </div>
+          </footer>
+
+          {/* LOGIN MODAL */}
+          {loginModalOpen && (
+            <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+              <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200 animate-scaleUp">
+                <div className="bg-slate-950 text-white px-6 py-5 flex items-center justify-between border-b border-slate-800">
+                  <h3 className="font-black text-xs tracking-wider uppercase">PENGESAHAN KREDENSIAL</h3>
+                  <button onClick={() => setLoginModalOpen(false)} className="text-slate-400 hover:text-white font-bold text-sm">✕</button>
+                </div>
+                <form onSubmit={handleLoginSubmit} className="p-6 space-y-4">
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Peranan Akses</label>
+                    <select 
+                      value={selectedRoleInput} 
+                      onChange={(e) => setSelectedRoleInput(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:ring-1 focus:ring-emerald-800 focus:outline-none"
+                    >
+                      <option value="PENGAWAS_GURU">Pengawas PSS & Guru PSS</option>
+                      <option value="RUJUKAN_ADMIN">Pengawas PSS (Unit Perkhidmatan Rujukan)</option>
+                      <option value="GPM_SYSTEM">GPM / Unit Sistem</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Kata Laluan Keselamatan</label>
+                    <input 
+                      type="password" 
+                      placeholder="Masukkan kata laluan"
+                      value={passwordInput}
+                      onChange={(e) => setPasswordInput(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs tracking-widest text-center focus:ring-1 focus:ring-emerald-800 focus:outline-none"
+                      required
+                    />
+                  </div>
+                  <button 
+                    type="submit"
+                    className="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-black text-xs py-3 rounded-xl shadow-lg transition-all"
+                  >
+                    Nyahkunci Portal
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* CONFIRM MODAL */}
+          {modalConfirm.isOpen && (
+            <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+              <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
+                <div className="bg-red-950 text-white px-6 py-4">
+                  <h3 className="font-extrabold text-xs tracking-wider uppercase">{modalConfirm.title}</h3>
+                </div>
+                <div className="p-6 space-y-4">
+                  <p className="text-slate-600 text-xs leading-relaxed">{modalConfirm.message}</p>
+                  <div className="flex justify-end space-x-2">
+                    <button 
+                      onClick={() => setModalConfirm({ isOpen: false, title: '', message: '', onConfirm: null })}
+                      className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition-all"
+                    >
+                      Batal
+                    </button>
+                    <button 
+                      onClick={modalConfirm.onConfirm}
+                      className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-xl transition-all shadow"
+                    >
+                      Sahkan
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TOAST NOTIFICATION */}
+          {toastMessage && (
+            <div className="fixed bottom-5 right-5 bg-slate-950 text-white px-5 py-3 rounded-2xl shadow-2xl z-50 border border-emerald-500/30 text-xs font-extrabold animate-bounce">
+              {toastMessage}
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
